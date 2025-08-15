@@ -1,4 +1,6 @@
 import Header from "../../components/Header/Header";
+import React from "react";
+
 import Footer from "../../components/Footer/Footer";
 
 import F1 from "../../assets/Features/f-1.png";
@@ -20,8 +22,7 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { useNavigate } from "react-router-dom";
 
-import Logo from "../../assets/LOGO_PROJECT.png";
-import { Helmet } from "react-helmet-async";
+
 
 
 function Home() {
@@ -141,21 +142,6 @@ function Home() {
  
   return (
     <>
-      
-      <Helmet>
-        <title>Sivakasi Crackers Online </title>
-        <link rel="icon" type="image/png" href={Logo} />
-        <meta
-          name="description"
-          content="Get best quality Diwali crackers online in sivakasi. Fast delivery across Tamilnadu and other states in India."
-        />
-        <meta
-          name="keywords"
-          content="diwali crackers, fireworks, online crackers shopping, buy crackers online tamilnadu, sivakasi crackers, low price crackers, best quality crackers"
-        />
-        <meta name="author" content="Sivakasi Crackers Shop" />
-      </Helmet>
-
       <Header />
 
       <section className="background-image-section">

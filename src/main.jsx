@@ -1,4 +1,5 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
+import React from 'react';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -8,19 +9,21 @@ import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from 'react-bootstrap';
 import { Provider } from 'react-redux';
 import store from './redux/store.jsx';
-import { HelmetProvider } from 'react-helmet-async';
+
+import MyState from './context/myState';
 
 const root = createRoot(document.getElementById('root'));
 root.render(
   <StrictMode>
-     <HelmetProvider>
-    <Provider store={store}>
-      <BrowserRouter>
-        <ThemeProvider>
-          <App />
-        </ThemeProvider>
+    <MyState>
+      <Provider store={store}>
+        <BrowserRouter>
+          <ThemeProvider>
+            <App />
+          </ThemeProvider>
         </BrowserRouter>
-    </Provider>
-    </HelmetProvider>
+      </Provider>
+    </MyState>
   </StrictMode>
 );
+

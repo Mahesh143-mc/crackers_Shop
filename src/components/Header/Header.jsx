@@ -20,13 +20,13 @@ function Header() {
       <section className="header-section">
         <Row className="header-row-1">
           <Col>
-            <h1 className="heading">Online Crackers Web Store</h1>
+            <h1 className="heading">MY Sivakasi Crackers</h1>
           </Col>
           <Col className="c-2">
             <div className="icons icon-details">
               <i className="bi bi-telephone"></i>
               <p>+91 9943852902 </p>
-              <p>+91 9943852902</p>
+              <p>+91 9943884003</p>
             </div>
           </Col>
           <Col className="c-3">

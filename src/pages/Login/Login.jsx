@@ -138,6 +138,10 @@ function Login() {
             <Button variant="primary" type="submit" >
               Submit
             </Button>
+            <Button variant="secondary" type="button" className="mt-2"
+            onClick={() => navigate("/product")}>
+              Cancle
+            </Button>
           </Form>
         </Card>
       </section>

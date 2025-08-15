@@ -1,3 +1,4 @@
+import React from "react";
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
 import CardItem from "../../components/Card/BillCard";
@@ -10,6 +11,7 @@ import {
   Image,
   ListGroup,
   Row,
+  Modal,
 } from "react-bootstrap";
 
 import SampleImage from "../../assets/p-1.webp";
@@ -24,7 +26,7 @@ import {
 import toast from "react-hot-toast";
 import { Timestamp } from "firebase/firestore";
 
-import { toggleStatusTab } from "../../redux/cartSlice"
+import { toggleStatusTab } from "../../redux/cartSlice";
 import { useContext, useEffect, useState } from "react";
 import { createSelector } from "@reduxjs/toolkit";
 
@@ -34,20 +36,20 @@ function Product() {
   const [active, setActive] = useState(false);
 
   const context = useContext(myContext);
-  const {getAllCategory, getAllProduct } = context;
+  const { getAllCategory, getAllProduct } = context;
 
-  // get total quantity of the order 
+  // get total quantity of the order
 
-  const [totalQuantity, setTotalQuantity ] = useState(0);
-  const carts = useSelector(store => store.cart.cardselectitems);
+  const [totalQuantity, setTotalQuantity] = useState(0);
+  const carts = useSelector((store) => store.cart.cardselectitems);
 
   useEffect(() => {
     let total = 0;
-    carts.forEach(element => {
+    carts.forEach((element) => {
       total += element.quantityNumber;
     });
   }, [carts]);
-// handle open the billing section 
+  // handle open the billing section
 
   const statusTab = useSelector((store) => store.cart.statusTab);
   const statusTab2 = useSelector((store) => store.cart.statusTab2);
@@ -57,7 +59,7 @@ function Product() {
     dispatchCart(toggleStatusTab());
   };
 
-// add item into the card using redux method or package -----------------------
+  // add item into the card using redux method or package -----------------------
   const cardItems = useSelector((store) => store.cart.cardselectitems);
   const dispatch = useDispatch();
 
@@ -73,7 +75,7 @@ function Product() {
 
   const addCart = (item) => {
     const quantity = quantities[item.id];
-    
+
     if (!quantity || quantity <= 0) {
       toast.error("Please enter a valid quantity");
       return;
@@ -82,7 +84,7 @@ function Product() {
       ...item,
       time: item.time?.toDate()?.toISOString() || null,
     };
-    
+
     dispatch(
       addToCart({
         items: cleanedItem,
@@ -92,9 +94,8 @@ function Product() {
     );
 
     dispatchCart(toggleStatusTab2());
-   
   };
-// only for input box after delete the item || its handling only input onchange values
+  // only for input box after delete the item || its handling only input onchange values
 
   const handleQuantityChange = (item, value) => {
     if (isNaN(value) || value < 0) {
@@ -117,25 +118,60 @@ function Product() {
     }
   };
 
-// get total number of quantity
+  // get total number of quantity
 
-const selectCart = (state) => state.cart;
+  const selectCart = (state) => state.cart;
 
-const selectCartSize = createSelector(
-  [selectCart],
-  (cart) => cart.cardselectitems.length
-);
-const cartSize = useSelector(selectCartSize);
+  const selectCartSize = createSelector(
+    [selectCart],
+    (cart) => cart.cardselectitems.length
+  );
+  const cartSize = useSelector(selectCartSize);
 
-// for fixed rate section show content
+  // for fixed rate section show content
 
-const itemCount = useSelector(selectCartItemCount); // total items
-const totalQty = useSelector(selectCartTotalQuantity); // total quantity
-const totalAmount = useSelector(selectCartTotalAmount); // total price
+  const itemCount = useSelector(selectCartItemCount); // total items
+  const totalQty = useSelector(selectCartTotalQuantity); // total quantity
+  const totalAmount = useSelector(selectCartTotalAmount); // total price
 
+  const [showModal, setShowModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+
+  const handleModal = (imageUrl, productName) => {
+    setSelectedImage({ url: imageUrl, name: productName });
+    setShowModal(true);
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    setSelectedImage(null);
+  };
   return (
     <>
       <Header />
+
+      {/** Show picture  */}
+      <Modal show={showModal} onHide={closeModal} centered size="xl">
+        <Modal.Header closeButton className="border-0 bg-gradient">
+          <Modal.Title className="w-100 text-center">
+            <h3 className="text-primary">{selectedImage?.name}</h3>
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="p-0">
+          <div className="modal-image-container">
+            {selectedImage && (
+              <img 
+                src={selectedImage.url} 
+                alt={selectedImage.name} 
+                className="modal-image img-fluid rounded" 
+              />
+            )}
+          </div>
+          <div className="text-center mt-3">
+            <p className="text-muted mb-0">Click outside to close</p>
+          </div>
+        </Modal.Body>
+      </Modal>
 
       {/* set bg image -------------------------------------------*/}
       <section className="background-image-section">
@@ -243,65 +279,70 @@ const totalAmount = useSelector(selectCartTotalAmount); // total price
                   .filter((Item) => Item.productCategory === c.name)
                   .map((Item, index) => {
                     return (
-                      <Col className="list-item" key={index}>
-                        <div className="sno-number">
-                          <h1>{index + 1}</h1>
-                        </div>
-                        <div className="image-content text-center">
-                          <Card.Img variant="top" src={Item.imgUrl} />
-                        </div>
-                        <div className="prod-details">
-                          <h1 className="pro-name">{Item.name}</h1>
-                          <div className="pro-amt">
-                            <div className="amount">
-                              <h1>
-                                <span>
-                                  <s>
+                        <Col className="list-item" key={index}>
+                          <div className="sno-number">
+                            <h1>{index + 1}</h1>
+                          </div>
+                          <div className="image-content text-center">
+                            <Card.Img
+                              variant="top"
+                              src={Item.imgUrl}
+                              onClick={() => handleModal(Item.imgUrl, Item.name)}
+                            />
+                          </div>
+                          <div className="prod-details">
+                            <h1 className="pro-name">{Item.name}</h1>
+                            <div className="pro-amt">
+                              <div className="amount">
+                                <h1>
+                                  <span>
+                                    <s>
+                                      <i className="bi bi-currency-rupee"></i>{" "}
+                                      {Item.originalAmount} / {Item.pieces}
+                                    </s>
+                                  </span>
+                                </h1>
+                                <h1>
+                                  <span>
                                     <i className="bi bi-currency-rupee"></i>{" "}
-                                    {Item.originalAmount} / {Item.pieces}
-                                  </s>
-                                </span>
-                              </h1>
-                              <h1>
-                                <span>
-                                  <i className="bi bi-currency-rupee"></i>{" "}
-                                  {Item.saleAmount} / {Item.pieces}
-                                </span>
-                              </h1>
-                            </div>
-                            <div className="add-pro">
-                              <input
-                                type="number"
-                                placeholder="Qty"
-                                min={0}
-                                max={999999}
-                                value={quantities[Item.id] || ""}
-                                onChange={(e) => {
-                                  let value = parseInt(e.target.value);
-                                  handleQuantityChange(Item, value);
-                                }}
-                              />
-                              <Button
-                                variant="success"
-                                disabled={
-                                  !quantities[Item.id] ||
-                                  quantities[Item.id] <= 0
-                                }
-                                onClick={(e) => addCart(Item)}
-                              >
-                                Add
-                              </Button>
-                              <h1>
-                                <i className="bi bi-currency-rupee"></i>
-                                <span>
-                                  {(parseInt(quantities[Item.id]) || 0) * parseInt(Item.saleAmount)}
-                                </span>
-                              </h1>
+                                    {Item.saleAmount} / {Item.pieces}
+                                  </span>
+                                </h1>
+                              </div>
+                              <div className="add-pro">
+                                <input
+                                  type="number"
+                                  placeholder="Qty"
+                                  min={0}
+                                  max={999999}
+                                  value={quantities[Item.id] || ""}
+                                  onChange={(e) => {
+                                    let value = parseInt(e.target.value);
+                                    handleQuantityChange(Item, value);
+                                  }}
+                                />
+                                <Button
+                                  variant="success"
+                                  disabled={
+                                    !quantities[Item.id] ||
+                                    quantities[Item.id] <= 0
+                                  }
+                                  onClick={(e) => addCart(Item)}
+                                >
+                                  Add
+                                </Button>
+                                <h1>
+                                  <i className="bi bi-currency-rupee"></i>
+                                  <span>
+                                    {(parseInt(quantities[Item.id]) || 0) *
+                                      parseInt(Item.saleAmount)}
+                                  </span>
+                                </h1>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <CardItem data={Item}/>
-                      </Col>
+                          <CardItem data={Item} />
+                        </Col>
                     );
                   })}
               </Row>
@@ -317,13 +358,11 @@ const totalAmount = useSelector(selectCartTotalAmount); // total price
               <i className="bi bi-cart4"></i>
             </span>
           </h1>
-          <p className="orderCount">
-            {cartSize}
-          </p>
+          <p className="orderCount">{cartSize}</p>
         </div>
-        <div className={` ${statusTab === true ? "backgroundchange" : ""}`}>
-
-        </div>
+        <div
+          className={` ${statusTab === true ? "backgroundchange" : ""}`}
+        ></div>
       </section>
 
       <Footer />

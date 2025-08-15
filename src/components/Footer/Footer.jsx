@@ -51,7 +51,7 @@ function Footer() {
               </p>
 
               <h1>Email </h1>
-              <p><a href="mailto:onlinecrackers@gmail.com">onlinecrackers@gmail.com</a></p>
+              <p><a href="mailto:sivakasionlinecrackers.sales@gmail.com">sivakasionlinecrackers.sales@gmail.com</a></p>
               <h1><a href="/login">Login</a></h1>
             </Col>
             <Col>
